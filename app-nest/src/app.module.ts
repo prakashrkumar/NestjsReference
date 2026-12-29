@@ -2,17 +2,18 @@ import { Module } from '@nestjs/common';
 import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
-import { UsersModule } from './user/users.module.js';
-import { UserController } from './user/users.controller.js';
-import { ProductModule } from './product/product.module.js';
+
+import { UsersController } from './users/users.controller.js';
+import { UsersService } from './users/users.service.js';
+import { UsersModule } from './users/users.module.js';
+
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
   imports: [
-   UsersModule,
-   ProductModule
-  ],
+  
+  UsersModule],
   controllers: [AppController],
   providers: [AppService],
   exports:[]
