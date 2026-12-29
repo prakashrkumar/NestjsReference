@@ -2,11 +2,8 @@ import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class UsersService {
-   private users=["prakash","Rupam"];
-    getusers(){
-        return this.users;
-    }
-    getTotalUser(){
-        return this.users.length;
+    getUser(userId:string,orderId:string){
+    return `user Id:${userId}  and order id:${orderId}`;
+    
     }
 }
