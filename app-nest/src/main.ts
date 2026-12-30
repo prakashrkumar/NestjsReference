@@ -3,11 +3,14 @@ import { AppModule, ObserveInstrument } from './app.module.js';
 import { ValidationPipe } from '@nestjs/common';
 import { HttpExceptionFilter } from './common/filter/http-exception/http-exception.filter.js';
 import { AuthGuard } from './auth/auth.guard.js';
+import { LoggingInterceptor } from './logging/logging.interceptor.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
     instrument: ObserveInstrument,
   });
+  // Globel level per interceptor logana hai to yaha per logao
+  app.useGlobalInterceptors(new LoggingInterceptor)
   // Globel Exception filter
   app.useGlobalFilters(
    new HttpExceptionFilter() 
