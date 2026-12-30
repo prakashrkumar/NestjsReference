@@ -10,7 +10,7 @@ export class UsersController {
     constructor(private readonly userService: UsersService) {}
  @Get(':id')
  getUser(@Param('id') id:string){
-    throw new NotFoundException("User not Foud")
+    return "user found"
  }
  
 
