@@ -1,4 +1,4 @@
-import { Body, Controller, DefaultValuePipe, Delete, Get, HttpCode, Param, ParseBoolPipe, ParseFloatPipe, ParseIntPipe, ParseUUIDPipe, Patch, Post, Put, Query, Res } from '@nestjs/common';
+import { BadRequestException, Body, ConflictException, Controller, DefaultValuePipe, Delete, ForbiddenException, Get, HttpCode, HttpException, InternalServerErrorException, NotFoundException, Param, ParseBoolPipe, ParseFloatPipe, ParseIntPipe, ParseUUIDPipe, Patch, Post, Put, Query, Res, UnauthorizedException } from '@nestjs/common';
 import type { Response } from 'express';
 import { UsersService } from './users.service.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
@@ -9,36 +9,80 @@ import { TrimPipe } from '../trim/trim.pipe.js';
 @Controller('users')
 export class UsersController {
     constructor(private readonly userService: UsersService) {}
-
-   @Get(":name")
-   getUser(
-    @Param('name',UppercasePipe) name:string
-   ){
+ @Get('test')
+ testExp(){
+    throw new HttpException("something went to wrong",400)
+ }
+ @Get(':id')
+ getUser(
+    @Param('id') id:string
+ ){
+    if(isNaN(Number(id))){
+        throw  new BadRequestException("User ID must be a Number");
+    }
     return {
-        name
+        id,
+        message:"Valid user Id"
+    }
+
+  
+
+ }
+
+  @Get('profile')
+    getProfile(){
+     const isAuth=false;
+       if(!isAuth) {
+        throw new UnauthorizedException("please login first");
+       }
+       return {
+        message:"profile data"
+       }
+    }
+
+     @Get('admin')
+    getAdminData(){
+     const isAdmin=false;
+       if(!isAdmin) {
+        throw new ForbiddenException("you do not have admin access");
+       }
+       return {
+        message:"admin data"
+       }
+    }
+
+
+      @Get(':id')
+    getUserNotFound(@Param('id') id:string){
+     const user=null;
+       if(!user) {
+        throw new NotFoundException("User Not found");
+       }
+       return {
+        message:"user data"
+       }
+    }
+
+   @Post() 
+   createUser(@Body() body:any){
+    const existingUser=true;
+    if(existingUser){
+        throw new ConflictException("Email is already exist")
+    }
+    return {
+        message:"User create successsfully"
     }
    }
-
-   @Get("age/:age")
-   getAge(
-    @Param('age',AgePipe) age:number
-   ){
-    return {
-        age
-    }
+   @Get('server-error')
+   getServer(){
+    throw new InternalServerErrorException("someting went worng")
    }
 
 
 
 
-   @Get()
-   getUserTrim(
-    @Query('search',TrimPipe) search:string
-   ){
-   return{
-    search
-   }
-   }
+
+   
 
     
 
