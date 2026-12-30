@@ -1,4 +1,4 @@
-import { Body, Controller, Post, Res } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Put, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { UsersService } from './users.service.js';
 
@@ -6,9 +6,69 @@ import { UsersService } from './users.service.js';
 export class UsersController {
     constructor(private readonly userService: UsersService) {}
 
-    @Post()
-    createUser(@Body() body: any, @Res() res: Response) {
-        const result = this.userService.createUser(body);
-        return res.status(201).json(result);
+    @Get()
+    getAllUsers(@Res() res: Response) {
+        const users = this.userService.getAllUsers();
+        return res.status(200).json({
+            success: true,
+            message: "user found successfully",
+            data: { users }
+        });
+    }
+
+    @Get(':id')
+    getUserById(@Param('id') id: string) {
+        const user = this.userService.getUserById(Number(id));
+        return {
+            success: true,
+            message: "user find success",
+            data: { user }
+        };
+    }
+
+    @Put(':id')
+    updateByPut(
+        @Param('id') id: string,
+        @Body() body: any,
+        @Res() res: Response
+    ) {
+        const user = this.userService.updateByput(Number(id), body);
+        return res.status(201).json({
+            success: true,
+            message: "user update successfully",
+            data: { user }
+        });
+    }
+
+
+      @Patch(':id')
+    updateByPatch(
+        @Param('id') id: string,
+        @Body() body: any,
+        @Res() res: Response
+    ) {
+        const user = this.userService.updateByPatch(Number(id), body);
+        return res.status(201).json({
+            success: true,
+            message: "user update successfully",
+            data: { user }
+        });
+    }
+
+    @Delete(":id")
+
+    deleteUser(
+        @Param('id') id :string,
+        @Res() res:Response
+    ){
+      const user=this.userService.deleteUser(Number(id));
+      return res.status(200).json({
+        success:true,
+        message:"user delete successfully",
+        data:{
+            user
+        }
+      })
+
     }
 }
