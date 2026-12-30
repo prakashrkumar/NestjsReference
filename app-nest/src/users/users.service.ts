@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { CreateUserDto } from './dto/create-user.dto.js';
 
 @Injectable()
 export class UsersService {
@@ -19,6 +20,18 @@ export class UsersService {
     getUserById(id: number) {
         const user = this.users.find(user => user.id === id);
         return user;
+    }
+    createUser(createUserDto:CreateUserDto){
+        const newUser={
+            id:this.users.length=1,
+            ...createUserDto
+        }
+     this.users.push(newUser);
+     return {
+        success:true,
+        meassge:"user create successfully",
+        data:newUser
+     }
     }
 
     updateByput(id: number, updateUser: any) {
