@@ -2,70 +2,45 @@ import { Body, Controller, DefaultValuePipe, Delete, Get, HttpCode, Param, Parse
 import type { Response } from 'express';
 import { UsersService } from './users.service.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
+import { UppercasePipe } from '../uppercase/uppercase.pipe.js';
+import { AgePipe } from '../age/age.pipe.js';
+import { TrimPipe } from '../trim/trim.pipe.js';
 
 @Controller('users')
 export class UsersController {
     constructor(private readonly userService: UsersService) {}
 
-   
-
-    @Post()
-    createUser(@Body() createUser:CreateUserDto){
-       return this.userService.createUser(createUser) ;
+   @Get(":name")
+   getUser(
+    @Param('name',UppercasePipe) name:string
+   ){
+    return {
+        name
     }
+   }
 
-    @Get(":id")
-    getUser(
-        @Param('id',ParseIntPipe)id:number
-    ){
-return {
-    id,
-    type:typeof id
-}
+   @Get("age/:age")
+   getAge(
+    @Param('age',AgePipe) age:number
+   ){
+    return {
+        age
     }
+   }
 
 
-        @Get("price/:price")
-    getPrice(
-        @Param('price',ParseFloatPipe)price:number
-    ){
-return {
-    price,
-    type:typeof price
-}
-    }
-
-        @Get("active/:active")
-    getActive(
-        @Param('active',ParseBoolPipe)active:boolean
-    ){
-return {
-    active,
-    type:typeof active
-}
-    }
 
 
-        @Get(":id")
-    getUserUUID(
-        @Param('id',ParseUUIDPipe)id:string
-    ){
-return {
-    id,
-    type:typeof id
-}
-    }
+   @Get()
+   getUserTrim(
+    @Query('search',TrimPipe) search:string
+   ){
+   return{
+    search
+   }
+   }
 
-
-        @Get()
-    getUserDefault(
-        @Query("limi",new DefaultValuePipe(10),ParseIntPipe)limit:number
-    ){
-return {
-    limit,
-    type:typeof limit
-}
-    }
+    
 
   
 }
