@@ -2,11 +2,10 @@ import { MiddlewareConsumer, Module, RequestMethod } from '@nestjs/common';
 import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
-import { ServeStaticModule } from '@nestjs/serve-static';
-import { join } from 'path';
+import { MongooseModule } from '@nestjs/mongoose';
 import { UsersModule } from './users/users.module.js';
-import { ProductsModule } from './products/products.module.js';
-import { LoggerMiddleware } from './logger/logger.middleware.js';
+
+
 
 
 
@@ -15,32 +14,21 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
   imports: [
-  ServeStaticModule.forRoot({
-    rootPath:join(import.meta.dirname,'..','public')
-  }),
-  UsersModule,
-  ProductsModule
+    // mongodb connection
+    MongooseModule.forRoot(
+     'mongodb://localhost:27017/myApp' // local ke liye
+     //'mongodb+srv://prakashru217032000_db_user:SI12yraRyxHa6bwF@myapp.syjs1xb.mongodb.net/myApp'
+    ),
+    UsersModule
+ 
  ],
   controllers: [AppController],
   providers: [AppService],
   exports:[]
 })
-export class AppModule {
-  // middle ware setup
-  configure(consumer:MiddlewareConsumer){
-    consumer
-    .apply(LoggerMiddleware)
-    //.forRoutes('*') // sare route per aapply kiya ha if your are apply sapific route then *->replace by hhat routes
-   // .forRoutes('products') // only users me apply hona chaiye
-  //  .forRoutes({
-  //   path:'users',
-  //   method:RequestMethod.POST
-  //  })
+export class AppModule {}
+ 
 
 
-  .forRoutes(
-    'users',
-    'products'
-  )
-  }
-}
+  
+

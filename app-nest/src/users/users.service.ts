@@ -1,14 +1,42 @@
 import { Injectable } from '@nestjs/common';
-import { CreateUserDto } from './dto/create-user.dto.js';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { User } from './user.schema.js';
+import { CreateUserDto } from './create-user.dto.js';
+import { UpdateUserDto } from './update-user.dto.js';
 
 @Injectable()
 export class UsersService {
-    
+    constructor(
+        @InjectModel(User.name)
+        private userModel:Model<User>
+    ){}
 
-  
-
+    async createUser(createUserDto:CreateUserDto){
+      return this.userModel.create(createUserDto);
+    }
+    async getAllUsers  (){
+        return await this.userModel.find();
     }
 
+    async findByEmail(email:string){
+        return await this.userModel.findOne({email})
+    }
+    async userFindById(id:string){
+        return this.userModel.findById(id);
+    }
+    async update(
+        id:string,
+        updateUserDto:UpdateUserDto
+    ){
+   return this.userModel.findByIdAndUpdate(
+    id,
+    updateUserDto,
+    {new:true}// update user return
+   )
+    }
 
-
-
+    async remove(id:string){
+        return this.userModel.findByIdAndDelete(id)
+    }
+}

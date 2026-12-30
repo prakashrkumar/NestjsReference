@@ -1,39 +1,47 @@
-import { BadRequestException, Body, ConflictException, Controller, DefaultValuePipe, Delete, ForbiddenException, Get, HttpCode, HttpException, InternalServerErrorException, NotFoundException, Param, ParseBoolPipe, ParseFloatPipe, ParseIntPipe, ParseUUIDPipe, Patch, Post, Put, Query, Res, UnauthorizedException, UseFilters, UseGuards, UseInterceptors } from '@nestjs/common';
-
+import { Body, Controller, Delete, Get, NotFoundException, Param, Patch, Post, Query } from '@nestjs/common';
 import { UsersService } from './users.service.js';
-
-import { HttpExceptionFilter } from '../common/filter/http-exception/http-exception.filter.js';
-import { AuthGuard } from '../auth/auth.guard.js';
-import { LoggingInterceptor } from '../logging/logging.interceptor.js';
+import { CreateUserDto } from './create-user.dto.js';
+import { UpdateUserDto } from './update-user.dto.js';
 
 @Controller('users')
-@UseFilters(HttpExceptionFilter)
-//@UseGuards(AuthGuard) // controller level per means es controller me all route per ->ya likhne per apply ho jayae ga
-//@UseInterceptors(LoggingInterceptor)// controller level per means es controller me all route per ->ya likhne per apply ho jayae ga
 export class UsersController {
-    constructor(private readonly userService: UsersService) {}
+  constructor(private readonly userService:UsersService) {} 
+  @Post()
+  create(@Body()createUserDto:CreateUserDto){
+    return this.userService.createUser(createUserDto);
+  }
+  @Get()
+  getAllUser(){
+    return this.userService.getAllUsers()
+  }
 
-    @Get('profile')
-    @UseGuards(AuthGuard) // particular routes per
-   // @UseInterceptors(LoggingInterceptor)// particular routes per
-    getProfile(){
-      return [
-          {id:1,name:"prakash kumar"},
-       {id:2,name:"Ramesh kumar"},
-       {id:3,name:"Pooja Bhushan"}
-      
-      ]
+  @Get('search')
+  findByEmail(@Query('email') email:string){
+    return this.userService.findByEmail(email);
 
-   }
- 
+  }
+
+  @Get(':id')
+  getUserFindById(@Param('id')id:string){
+    const user=this.userService.userFindById(id)
+  if(!user){
+    throw new NotFoundException("user not found")
+  }
+  return user;
+  }
+
+  @Patch(':id')
+  upadteUserByPatch(
+    @Param('id')id:string,
+    @Body()updateUserDto:UpdateUserDto
+  ){
+return this.userService.update(id,updateUserDto)
+  }
+@Delete(':id')
+remove(@Param('id')id:string){
+    return this.userService.remove(id);
+}
 
 
 
-
-
-   
-
-    
-
-  
 }
