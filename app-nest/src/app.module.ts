@@ -5,6 +5,7 @@ import { AppService } from './app.service.js';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { join } from 'path';
 import { UsersModule } from './users/users.module.js';
+import { ProductsModule } from './products/products.module.js';
 
 
 
@@ -16,7 +17,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
   ServeStaticModule.forRoot({
     rootPath:join(import.meta.dirname,'..','public')
   }),
-  UsersModule
+  UsersModule,
+  ProductsModule
  ],
   controllers: [AppController],
   providers: [AppService],
