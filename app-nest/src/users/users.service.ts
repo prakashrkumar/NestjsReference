@@ -7,14 +7,8 @@ export class UsersService {
 
   
 
-    createUser(createUserDto:CreateUserDto){
-       return {
-        success:true,
-        message:"User created Successfully",
-        data:createUserDto
-       }
     }
 
 
 
-}
+
