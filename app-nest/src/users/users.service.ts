@@ -1,9 +1,10 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from './user.entity.js';
 import { Repository } from 'typeorm';
 import { RegisterDto } from './dto/register.dto.js';
 import * as bcrypt from 'bcrypt';
+import { LoginDto } from './dto/login.dto.js';
 
 
 @Injectable()
@@ -37,6 +38,33 @@ const user=this.userRepository.create({
     user:result
   }
     }
+
+
+    async Login(loginDto:LoginDto){
+        const user=await this.userRepository.createQueryBuilder('user')
+                    .addSelect('user.password')
+                    .where('user.email=:email',{
+                        email:loginDto.email
+                    }).getOne()
+                    if(!user){
+                        throw new UnauthorizedException("Invalid Email or password");
+                    }
+             const isPasswordValid=await bcrypt.compare(
+                loginDto.password,
+                user.password
+             )  
+             if(!isPasswordValid) {
+                throw new UnauthorizedException("Invalid email or password")
+             } 
+             return {
+                message:'Login successfully',
+                user:{
+                    id:user.id,
+                    name:user.name,
+                    email:user.email
+                }
+             }   
+    }      
    
 }
 
