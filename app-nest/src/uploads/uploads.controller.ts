@@ -1,15 +1,16 @@
-import { BadRequestException, Controller, MaxFileSizeValidator, ParseFilePipe, Post, UploadedFile, UseInterceptors } from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
+import { BadRequestException, Controller, MaxFileSizeValidator, ParseFilePipe, Post, UploadedFile, UploadedFiles, UseInterceptors } from '@nestjs/common';
+import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
-import { extname } from 'path';
+import path, { extname } from 'path';
 import { randomUUID } from 'crypto';
+import { MIMEType } from 'util';
 
 @Controller('uploads')
 export class UploadsController {
 
-    @Post('single')
+    @Post('multiple')
     @UseInterceptors(
-        FileInterceptor('file', {
+        FilesInterceptor('files',5, {
             storage: diskStorage({
                 destination: "./uploads",
                 filename: (req, file, callback) => {
@@ -19,6 +20,8 @@ export class UploadsController {
             }),
             limits: {
                 fileSize: 2 * 1024 * 1024,
+                // kitna file upload kar skta hai
+                files:5
             },
             fileFilter: (req, file, callback) => {
                 const allowedTypes = ['image/jpeg', 'image/png'];
@@ -32,28 +35,47 @@ export class UploadsController {
             }
         })
     )
-    async uploadSingleFile(
-        @UploadedFile(
-            new ParseFilePipe({
-                fileIsRequired: true,
-                validators: [
-                    new MaxFileSizeValidator({
-                        maxSize: 2 * 1024 * 1024
-                    })
-                ]
-            })
-        )
-        file: Express.Multer.File
-    ) {
-        return {
-            message: "File Upload Successfully",
-            file: {
-                filename: file.filename,
-                originalName: file.originalname,
-                size: file.size,
-                mimetype: file.mimetype,
-                path: file.path
-            }
-        };
+    // async uploadSingleFile(
+    //     @UploadedFile(
+    //         new ParseFilePipe({
+    //             fileIsRequired: true,
+    //             validators: [
+    //                 new MaxFileSizeValidator({
+    //                     maxSize: 2 * 1024 * 1024
+    //                 })
+    //             ]
+    //         })
+    //     )
+    //     file: Express.Multer.File
+    // ) {
+    //     return {
+    //         message: "File Upload Successfully",
+    //         file: {
+    //             filename: file.filename,
+    //             originalName: file.originalname,
+    //             size: file.size,
+    //             mimetype: file.mimetype,
+    //             path: file.path
+    //         }
+    //     };
+    // }
+
+    async uploadMultipleFiles(
+        @UploadedFiles()files:Express.Multer.File[],
+    ){
+     if(!files || files.length==0) {
+       throw new BadRequestException("Please Upload at least one file") 
+     } 
+     return {
+        message:"file upload successfully",
+        totalFiles:files.length,
+        files:files.map((file)=>({
+          filename:file.filename,
+          originalName:file.originalname,
+          size:file.size,
+          MIMEType:file.mimetype,
+          path:file.path  
+        }))
+     } 
     }
 }
