@@ -12,6 +12,5 @@ import { UsersService } from './users.service.js';
     ],
     controllers: [UsersController],
     providers: [UsersService],
-    exports:[TypeOrmModule]
 })
 export class UsersModule {}
