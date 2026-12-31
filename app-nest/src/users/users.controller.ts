@@ -1,56 +1,45 @@
-import { Body, Controller, Delete, Get, NotFoundException, Param, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
 import { UsersService } from './users.service.js';
-import { CreateUserDto } from './create-user.dto.js';
-import { UpdateUserDto } from './update-user.dto.js';
+import { CreateUserDto } from './dto/create-user.dto.js';
+import { UpdateUserDto } from './dto/update-user.dto.js';
 
 @Controller('users')
 export class UsersController {
-  constructor(private readonly userService:UsersService) {} 
-  @Post()
-  create(@Body()createUserDto:CreateUserDto){
-    return this.userService.createUser(createUserDto);
-  }
-  @Get()
-  getAllUser(
-   @Query('sortBy')sortBy:string='createdAt',
-   @Query('name') name:string='desc'
-  ){
- 
-    return this.userService.getAllUsers(
-     sortBy,
-     name
-    );
-    
-     
-  }
+constructor(
+    private readonly userService:UsersService
+){}
 
-  @Get('search')
-  findByEmail(@Query('email') email:string){
-    return this.userService.findByEmail(email);
-
-  }
-
-  @Get(':id')
-  getUserFindById(@Param('id')id:string){
-    const user=this.userService.userFindById(id)
-  if(!user){
-    throw new NotFoundException("user not found")
-  }
-  return user;
-  }
-
-  @Patch(':id')
-  upadteUserByPatch(
-    @Param('id')id:string,
-    @Body()updateUserDto:UpdateUserDto
-  ){
-return this.userService.update(id,updateUserDto)
-  }
-@Delete(':id')
-remove(@Param('id')id:string){
-    return this.userService.remove(id);
+@Post()
+create(@Body() createUserDto:CreateUserDto){
+    return this.userService.create(
+      createUserDto
+    )
+}
+@Get()
+findAll(){
+    return this.userService.findAll()
+}
+@Get(':id')
+findOne(@Param('id')id:string){
+    return this.userService.findOne(Number(id))
 }
 
+@Patch(':id')
+upadteByPatch(
+    @Param('id') id:string,
+    @Body() updateUserDto:UpdateUserDto
+){
+ return this.userService.upadteBypatch(
+    Number(id),
+    updateUserDto
+ )  
+}
 
+@Delete(':id')
+remove(
+    @Param('id')id:string
+){
+    return this.userService.remove(Number(id))
+}
 
 }

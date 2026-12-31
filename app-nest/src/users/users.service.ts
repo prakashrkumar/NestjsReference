@@ -1,49 +1,55 @@
-import { Injectable } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
-import { User } from './user.schema.js';
-import { CreateUserDto } from './create-user.dto.js';
-import { UpdateUserDto } from './update-user.dto.js';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { User } from './user.entity.js';
+import { Repository } from 'typeorm';
+import { CreateUserDto } from './dto/create-user.dto.js';
+import { UpdateUserDto } from './dto/update-user.dto.js';
 
 @Injectable()
 export class UsersService {
     constructor(
-        @InjectModel(User.name)
-        private userModel:Model<User>
+        @InjectRepository(User)
+        private readonly userRepository:Repository<User>
     ){}
-
-    async createUser(createUserDto:CreateUserDto){
-      return this.userModel.create(createUserDto);
-    }
-    async getAllUsers  (
-       sortBy:string='createdAt',
-       name:string='desc'
+    async create(
+     createUserDto:CreateUserDto  
     ){
-      const sortNmae=name==='asc'?1:-1
-       return await this.userModel.find().sort({[sortNmae]:sortNmae});
-       
-     
-       }
-    
+const user=this.userRepository.create(
+     createUserDto
+);
+return this.userRepository.save(user);
+    }
 
-    async findByEmail(email:string){
-        return await this.userModel.findOne({email})
+    async findAll(){
+        return this.userRepository.find()
     }
-    async userFindById(id:string){
-        return this.userModel.findById(id);
+     async findOne(id:number){
+       const user= await this.userRepository.findOneBy({id});
+
+       if(!user){
+        throw new NotFoundException("User not found") 
+       }
+       return user;
     }
-    async update(
-        id:string,
+
+    async upadteBypatch(
+        id:number,
         updateUserDto:UpdateUserDto
     ){
-   return this.userModel.findByIdAndUpdate(
-    id,
-    updateUserDto,
-    {new:true}// update user return
-   )
-    }
+       const user=await this.userRepository.preload({id,...updateUserDto});
+      if(!user){
+        throw new NotFoundException("user id not found")
+      }
+       return this.userRepository.save(user)
 
-    async remove(id:string){
-        return this.userModel.findByIdAndDelete(id)
+    }
+    async remove(id:number){
+        const user=await this.findOne(id);
+        await this.userRepository.remove(user);
+        return {
+            message:"user deletely successfully",
+            user
+        }
     }
 }
+
