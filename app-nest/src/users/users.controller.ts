@@ -3,6 +3,7 @@ import { UsersService } from './users.service.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { JwtAuthGuard } from '../auth/jwt-auth/jwt-auth.guard.js';
+import { request } from 'http';
 
 
 type AuthenticatedRequest=Request &{
@@ -13,7 +14,7 @@ type AuthenticatedRequest=Request &{
         exp:number
     }
 }
-
+//@UseGuards(JwtAuthGuard) // yaha per laga ge to all routest per
 @Controller('users')
 export class UsersController {
 constructor(
@@ -45,6 +46,14 @@ getProfile(@Req() request:AuthenticatedRequest){
         }
     }
 
+}
+@UseGuards(JwtAuthGuard)
+@Get('dashboard')
+getDash(@Req()request:AuthenticatedRequest){
+    return {
+        message:"Welcome to on my dashboard page",
+        userId:request.user.sub
+    }
 }
 
 }
