@@ -5,13 +5,15 @@ import { Repository } from 'typeorm';
 import { RegisterDto } from './dto/register.dto.js';
 import * as bcrypt from 'bcrypt';
 import { LoginDto } from './dto/login.dto.js';
-
+import { JwtService } from '@nestjs/jwt';
 
 @Injectable()
 export class UsersService {
     constructor(
         @InjectRepository(User)
-        private readonly userRepository:Repository<User>){}
+        private readonly userRepository:Repository<User>,
+        private readonly jwtService:JwtService
+    ){}
     async register(
     registerDto:RegisterDto 
     ){
@@ -56,7 +58,14 @@ const user=this.userRepository.create({
              if(!isPasswordValid) {
                 throw new UnauthorizedException("Invalid email or password")
              } 
+             // Jwt token generation
+             const payload={
+                sub:user.id,
+                email:user.email
+             }
+             const accessToken=await this.jwtService.signAsync(payload)
              return {
+                access_token:accessToken,
                 message:'Login successfully',
                 user:{
                     id:user.id,

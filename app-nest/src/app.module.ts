@@ -15,6 +15,9 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
   imports: [
+    ConfigModule.forRoot({
+      isGlobal:true
+    }),
    ConfigModule.forRoot({
     isGlobal:true,
    envFilePath:[

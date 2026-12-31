@@ -1,8 +1,18 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Req, UseGuards } from '@nestjs/common';
 import { UsersService } from './users.service.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
+import { JwtAuthGuard } from '../auth/jwt-auth/jwt-auth.guard.js';
 
+
+type AuthenticatedRequest=Request &{
+    user:{
+        sub:number,
+        email:string,
+        iat:number,
+        exp:number
+    }
+}
 
 @Controller('users')
 export class UsersController {
@@ -20,4 +30,22 @@ Login(@Body() loginDto:LoginDto){
     return this.userService.Login(loginDto)
 }
 
+
+
+
+// auth-Guard go banya usko test karne ke tiye
+@UseGuards(JwtAuthGuard)
+@Get('profile')
+getProfile(@Req() request:AuthenticatedRequest){
+    return {
+            message:"Authenticated req successfully",
+            user:{
+               id:request.user.sub,
+               email:request.user.email
+        }
+    }
+
 }
+
+}
+
