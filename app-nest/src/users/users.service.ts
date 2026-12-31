@@ -16,26 +16,41 @@ export class UsersService {
       return this.userModel.create(createUserDto);
     }
     async getAllUsers  (
-        page:number,
-        limit:number
+       name?:string,
+       email?:string,
+       minAge?:number,
+       maxAge?:number,
+       page:number=1,
+       limit:number=5
     ){
-        const skip=(page-1)*limit;
-        const[users,total]=await Promise.all([
-            this.userModel.find().skip(skip).limit(limit),
-            this.userModel.countDocuments()
-        ])
-        const totalPages=Math.ceil(total/limit)
-       return {
-        data:users,
-        pagination:{
-            total,
-            page,
-            limit,
-            totalPages
+       // const filter=name ? {name}:{};
+        // if multiple filter then
 
+        const filter:any={};
+        if(name){
+            filter.name=name;
         }
+        if(email){
+            filter.email=email;
+        }
+         if(email){
+            filter.email=email;
+        }
+        if(minAge || maxAge){
+            if(minAge){
+                filter.age.$gte=minAge
+            }
+            if(maxAge){
+                filter.age.$lte=maxAge;
+            }
+        }
+
+   const skip= (page-1)*limit;
+       return this.userModel.find(filter).skip(skip).limit(limit);
+       
+     
        }
-    }
+    
 
     async findByEmail(email:string){
         return await this.userModel.findOne({email})
