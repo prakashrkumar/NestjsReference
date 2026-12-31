@@ -6,6 +6,7 @@ import {TypeOrmModule} from "@nestjs/typeorm"
 import { UsersModule } from './users/users.module.js';
 import { PostsModule } from './posts/posts.module.js';
 import {ConfigModule, ConfigService} from "@nestjs/config"
+import { UploadsModule } from './uploads/uploads.module.js';
 
 
 const  enviroment=process.env.NODE_ENV || "development"
@@ -40,7 +41,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     })
    }),
    UsersModule,
-   PostsModule 
+   PostsModule,
+   UploadsModule 
  ],
   controllers: [AppController],
   providers: [AppService],
