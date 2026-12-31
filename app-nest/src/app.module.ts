@@ -4,6 +4,7 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import {TypeOrmModule} from "@nestjs/typeorm"
 import { UsersModule } from './users/users.module.js';
+import { PostsModule } from './posts/posts.module.js';
 
 
 
@@ -25,7 +26,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
      synchronize:true
 
    }),
-   UsersModule 
+   UsersModule,
+   PostsModule 
  
  ],
   controllers: [AppController],

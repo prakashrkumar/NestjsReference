@@ -1,4 +1,5 @@
-import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { Column, CreateDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { Post } from "../posts/post.entity.js";
 
 @Entity('users')
 export class User{
@@ -10,8 +11,9 @@ export class User{
 
    @Column({unique:true})
    email!:string;
+
    @Column({default:18,nullable:true})
-   age !:number;
+   age!:number;
 
    @CreateDateColumn()
    createAt!:Date;
@@ -19,4 +21,6 @@ export class User{
    @UpdateDateColumn()
    updatedAt!:Date;
 
+   @OneToMany(()=>Post,(post)=>post.user)
+   posts!:Post[];
 } 
