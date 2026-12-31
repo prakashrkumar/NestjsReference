@@ -15,8 +15,26 @@ export class UsersService {
     async createUser(createUserDto:CreateUserDto){
       return this.userModel.create(createUserDto);
     }
-    async getAllUsers  (){
-        return await this.userModel.find();
+    async getAllUsers  (
+        page:number,
+        limit:number
+    ){
+        const skip=(page-1)*limit;
+        const[users,total]=await Promise.all([
+            this.userModel.find().skip(skip).limit(limit),
+            this.userModel.countDocuments()
+        ])
+        const totalPages=Math.ceil(total/limit)
+       return {
+        data:users,
+        pagination:{
+            total,
+            page,
+            limit,
+            totalPages
+
+        }
+       }
     }
 
     async findByEmail(email:string){

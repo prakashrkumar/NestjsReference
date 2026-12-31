@@ -11,8 +11,16 @@ export class UsersController {
     return this.userService.createUser(createUserDto);
   }
   @Get()
-  getAllUser(){
-    return this.userService.getAllUsers()
+  getAllUser(
+    @Query('page') page:string="1",
+    @Query('limit') limit:string="10"
+  ){
+ 
+    return this.userService.getAllUsers(
+      Number(page),
+    Number(limit)
+    );
+     
   }
 
   @Get('search')
