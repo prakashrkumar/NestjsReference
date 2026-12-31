@@ -68,5 +68,14 @@ getAdminData(){
     }
 }
 
+// test frontend ko access de rahahai ya nahi
+@Get()
+getUser(){
+    return [
+        {id:1,name:"prakash1",role:"Developer"},
+        {id:2,name:"prakash2",role:"Develope2"}
+    ]
+}
+
 }
 
