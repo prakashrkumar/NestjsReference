@@ -12,24 +12,13 @@ export class UsersController {
   }
   @Get()
   getAllUser(
-   @Query('name')name?:string,
-   @Query('email')email?:string,
-   // for range age
-   @Query('minAge') minAge?:string,
-   @Query('maxAge') maxAge?:string,
-
-   // page
-   @Query('page') page:string="1",
-   @Query('limit') limit:string="5"
+   @Query('sortBy')sortBy:string='createdAt',
+   @Query('name') name:string='desc'
   ){
  
     return this.userService.getAllUsers(
-      name,
-      email,
-      minAge?Number(minAge):undefined,
-      maxAge?Number(maxAge):undefined,
-      Number(page),
-      Number(limit)
+     sortBy,
+     name
     );
     
      

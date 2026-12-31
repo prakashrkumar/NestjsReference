@@ -16,37 +16,11 @@ export class UsersService {
       return this.userModel.create(createUserDto);
     }
     async getAllUsers  (
-       name?:string,
-       email?:string,
-       minAge?:number,
-       maxAge?:number,
-       page:number=1,
-       limit:number=5
+       sortBy:string='createdAt',
+       name:string='desc'
     ){
-       // const filter=name ? {name}:{};
-        // if multiple filter then
-
-        const filter:any={};
-        if(name){
-            filter.name=name;
-        }
-        if(email){
-            filter.email=email;
-        }
-         if(email){
-            filter.email=email;
-        }
-        if(minAge || maxAge){
-            if(minAge){
-                filter.age.$gte=minAge
-            }
-            if(maxAge){
-                filter.age.$lte=maxAge;
-            }
-        }
-
-   const skip= (page-1)*limit;
-       return this.userModel.find(filter).skip(skip).limit(limit);
+      const sortNmae=name==='asc'?1:-1
+       return await this.userModel.find().sort({[sortNmae]:sortNmae});
        
      
        }
