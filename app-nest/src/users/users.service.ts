@@ -61,7 +61,8 @@ const user=this.userRepository.create({
              // Jwt token generation
              const payload={
                 sub:user.id,
-                email:user.email
+                email:user.email,
+                role:user.role // for role base authentation
              }
              const accessToken=await this.jwtService.signAsync(payload)
              return {
@@ -70,7 +71,8 @@ const user=this.userRepository.create({
                 user:{
                     id:user.id,
                     name:user.name,
-                    email:user.email
+                    email:user.email,
+                    role:user.role
                 }
              }   
     }      

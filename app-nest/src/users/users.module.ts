@@ -6,6 +6,7 @@ import { UsersService } from './users.service.js';
 import {JwtModule} from "@nestjs/jwt"
 import { ConfigService } from '@nestjs/config';
 import { JwtAuthGuard } from '../auth/jwt-auth/jwt-auth.guard.js';
+import { RolesGuard } from '../auth/jwt-auth/role.guard.js';
 @Module({
     imports:[
         TypeOrmModule.forFeature([
@@ -31,6 +32,10 @@ import { JwtAuthGuard } from '../auth/jwt-auth/jwt-auth.guard.js';
     
     ],
     controllers: [UsersController],
-    providers: [UsersService,JwtAuthGuard],
+    providers: [
+        UsersService,
+        JwtAuthGuard,
+        RolesGuard
+    ],
 })
 export class UsersModule {}

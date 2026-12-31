@@ -3,7 +3,9 @@ import { UsersService } from './users.service.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { JwtAuthGuard } from '../auth/jwt-auth/jwt-auth.guard.js';
+import { RolesGuard } from '../auth/jwt-auth/role.guard.js';
 import { request } from 'http';
+import { Roles } from '../auth/jwt-auth/roles.decorator.js';
 
 
 type AuthenticatedRequest=Request &{
@@ -53,6 +55,16 @@ getDash(@Req()request:AuthenticatedRequest){
     return {
         message:"Welcome to on my dashboard page",
         userId:request.user.sub
+    }
+}
+
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('admin')
+@Get('adminuser')
+getAdminData(){
+    return {
+        message:"Wellcome Admin",
+        data:'Only AAdmin can access'
     }
 }
 
